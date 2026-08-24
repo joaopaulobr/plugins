@@ -57,12 +57,13 @@ Run Browser commands through the Node REPL JavaScript tool described by the Brow
 Required sequence:
 
 1. Load the Browser runtime exactly as the Browser skill instructs.
-2. Name the session with `agent.browser.nameSession("...")`.
-3. Acquire a tab with `agent.browser.tabs.selected()` or `agent.browser.tabs.new()`.
+2. Name the session with `browser.nameSession("...")`.
+3. Acquire a tab with `browser.tabs.selected()` or `browser.tabs.new()`.
 4. Navigate with `tab.goto(url)`.
-5. Run the required checks below.
-6. Interact with scoped `tab.playwright` locators or Browser skill interaction APIs.
-7. After edits, call `await tab.reload()`, then repeat the checks and the failing interaction.
+5. Wait for the supported `load` state with `await tab.playwright.waitForLoadState({ state: "load" })`.
+6. Run the required checks below.
+7. Interact with scoped `tab.playwright` locators or Browser skill interaction APIs.
+8. After edits, call `await tab.reload()`, then repeat the checks and the failing interaction.
 
 For each UI-changing action, collect the cheapest proof that the next state is correct: fresh DOM snapshot, visible text/state, URL change, focused control, toast, modal, screenshot, or console log.
 
@@ -74,7 +75,7 @@ Run these checks before claiming the rendered app works:
 2. **Not blank**: `await tab.playwright.domSnapshot()` contains meaningful app content, not an empty shell.
 3. **No framework overlay**: the snapshot or screenshot does not show a Next.js, Vite, Webpack, or framework error overlay.
 4. **Console health**: `await tab.dev.logs({ levels: ["error", "warn"], limit: 50 })` has no relevant app errors, or each relevant error is explained.
-5. **Screenshot evidence**: `await display(await tab.playwright.screenshot({ fullPage: false }))` supports visual claims.
+5. **Screenshot evidence**: `await nodeRepl.emitImage(await tab.screenshot({ fullPage: false }))` supports visual claims.
 6. **Interaction proof**: at least one target-flow interaction is exercised and followed by a state check.
 
 For visual work, add desktop plus one mobile-sized viewport when practical. For reference-driven work, keep a short mismatch ledger: reference evidence, rendered evidence, fix or intentional deviation.
